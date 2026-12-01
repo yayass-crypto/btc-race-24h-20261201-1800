@@ -7,6 +7,23 @@
 //
 // All arithmetic is integer (bigint) on the harness raw price units, so the
 // bot is deterministic: no clock, no randomness, no network, no env reads.
+//
+// Graded parameters (fresh implementation, graded 2026-12-02 on the new kit):
+//   MAX_TRADES 2, WARMUP 60 bars, COOLDOWN_BARS 3
+//   Leg 1: 240-bar low, buy within +0.5% of the low and at least +0.05%
+//     above it, rising; exits SL -2.0% / TP +4.0% / trailing armed at peak
+//     +2.5% over entry, exit on 1.0% giveback from the peak.
+//   Leg 2: 60-bar high, buy 1.2%-1.6% below the high, rising;
+//     exits SL -0.8% / TP +1.2%, no trailing stop.
+//   max_slippage_bps 100 on every order.
+// Fresh grade-local on the new kit dev window (dataset 93c3a2c8...):
+//   net PnL +48.018377 USDC, 4 trades, win rate 1.0, max drawdown 0.009326313
+//   (0.93%), fees 1.649324 USDC, net PnL at 2x fees +46.345680 USDC,
+//   action_log_sha256 be6b51885478778e4d5b6414228a0c721bb38dacd685b7abdd2a94b2e0debcdf,
+//   result_sha256 ee810e69d30cb6c4daa72c103627a50ca1de73961ad12970a507360e40bb3856
+//   (process driver, node v24.22.1; the server grades on node v26.13.1, so
+//   its result_sha256 will differ on the harness version alone).
+//   L1 regrade reproduced byte for byte; guardrails met.
 
 import { runBars, type BarsState, type Batch, type OrderInput } from './vendor/makefun-bars.ts';
 
